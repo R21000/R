@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050506" />
+  <title>R — أرشيف شخصي</title>
+
+  <!-- Open Graph & Twitter/X Card Meta Tags -->
+  <meta name="description" content="مساحة هادئة تجمع الأعمال التي تستحق البقاء في الذاكرة — السينما، الألعاب، والموسيقى." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="R — أرشيف شخصي" />
+  <meta property="og:description" content="السينما، الألعاب، والموسيقى — الرياض." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="R — أرشيف شخصي" />
+  <meta name="twitter:description" content="مساحة هادئة تجمع الأعمال التي تستحق البقاء في الذاكرة." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: IBM Plex Sans Arabic, Cinzel & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+            en: ['"Inter"', 'sans-serif'],
+            serifEn: ['"Cinzel"', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. OBSIDIAN PALETTE, FILM GRAIN & WHITE AMBIENT SPOTLIGHT
+       ========================================================================== */
+    :root {
+      --bg-obsidian: #050506;
+      --surface-card: #0a0a0d;
+      --text-primary: #f4f4f6;
+      --text-muted: #9898a3;
+      --text-subtle: #5a5a64;
+      --border-hairline: rgba(255, 255, 255, 0.085);
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Subtle Cinema Film Grain Overlay (Matte Screen Texture) */
+    .film-grain-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0.036;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Radial White Halo Behind Hero Monogram */
+    .hero-ambient-halo {
+      background: radial-gradient(
+        circle at 50% 48%,
+        rgba(255, 255, 255, 0.115) 0%,
+        rgba(255, 255, 255, 0.035) 30%,
+        rgba(5, 5, 6, 0) 66%
+      );
+    }
+
+    .monogram-glow {
+      text-shadow:
+        0 0 40px rgba(255, 255, 255, 0.30),
+        0 0 105px rgba(255, 255, 255, 0.14);
+    }
+
+    /* Spotlight Card with White Ambient Shadow & Touch/Pointer Rim Glow */
+    .spotlight-card {
+      position: relative;
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      box-shadow:
+        0 0 28px rgba(255, 255, 255, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      transition:
+        transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.35s ease;
+    }
+
+    .spotlight-card:hover,
+    .spotlight-card:active {
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 0 44px rgba(255, 255, 255, 0.13),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    @media (hover: hover) {
+      .spotlight-card:hover {
+        transform: translateY(-3px);
+      }
+    }
+
+    /* Surface Pointer-Tracking Spotlight */
+    .spotlight-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        420px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
+        rgba(255, 255, 255, 0.13),
+        transparent 55%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Border Pointer-Tracking Spotlight */
+    .spotlight-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: radial-gradient(
+        300px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
+        rgba(255, 255, 255, 0.52),
+        transparent 60%
+      );
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .spotlight-card:hover::before,
+    .spotlight-card:hover::after {
+      opacity: 1;
+    }
+
+    /* Featured "One Pick" Stronger Rim Light */
+    .one-pick-card {
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow:
+        0 0 46px rgba(255, 255, 255, 0.085),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    /* Official Media Poster / Game Cover Container (Uniform 2:3 Aspect Ratio) */
+    .media-artwork {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      width: 100%;
+      overflow: hidden;
+      background-color: #070709;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .media-artwork img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
+    }
+
+    .spotlight-card:hover .media-artwork img {
+      transform: scale(1.03);
+      filter: brightness(1.05);
+    }
+
+    /* ==========================================================================
+       2. MINIMAL LEFT-EDGE CHAPTER PROGRESS LINE
+       ========================================================================== */
+    .chapter-rail {
+      position: fixed;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 34vh;
+      max-height: 240px;
+      min-height: 150px;
+      width: 14px;
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    @media (min-width: 640px) {
+      .chapter-rail {
+        left: 20px;
+        height: 38vh;
+        max-height: 280px;
+      }
+    }
+
+    .chapter-track {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1px;
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .chapter-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 0%;
+      background-color: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.75);
+      transition: height 0.12s linear;
+    }
+
+    .chapter-dot {
+      position: relative;
+      z-index: 2;
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.24);
+      transition: transform 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .chapter-dot.is-active {
+      background-color: #ffffff;
+      transform: scale(1.65);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.95);
+    }
+
+    /* ==========================================================================
+       3. PINNED SCROLLYTELLING (2 SHORT SENTENCES)
+       ========================================================================== */
+    .locked-sentence {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(24px) scale(0.985);
+      filter: blur(5px);
+      pointer-events: none;
+      transition:
+        opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.5s ease;
+      will-change: opacity, transform, filter;
+    }
+
+    .locked-sentence.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+      pointer-events: auto;
+    }
+
+    .locked-sentence.is-passed {
+      opacity: 0;
+      transform: translateY(-24px) scale(0.985);
+      filter: blur(5px);
+    }
+
+    @keyframes scrollPulse {
+      0% { transform: scaleY(0); transform-origin: top; opacity: 0; }
+      45% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+      55% { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+      100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+    }
+
+    .scroll-cue-line {
+      animation: scrollPulse 2.3s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+
+    /* ==========================================================================
+       4. MOBILE BOTTOM-SHEET / DESKTOP CENTERED MODAL
+       ========================================================================== */
+    .modal-backdrop {
+      background-color: rgba(3, 3, 5, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: opacity 0.28s ease;
+    }
+
+    .modal-dialog-box {
+      background-color: #0b0b0e;
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      box-shadow:
+        0 0 70px rgba(255, 255, 255, 0.15),
+        0 28px 90px rgba(0, 0, 0, 0.96),
+        inset 0 1px 0 rgba(255, 255, 255, 0.20);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+    }
+
+    /* Subtle Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050506;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e1e26;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="selection:bg-white selection:text-black">
+
+  <!-- Subtle Cinema Film Grain Layer -->
+  <div class="film-grain-overlay" aria-hidden="true"></div>
+
+  <!-- Minimal Left-Edge Chapter Progress Line -->
+  <aside class="chapter-rail" aria-hidden="true">
+    <div class="chapter-track">
+      <div id="chapter-progress-fill" class="chapter-fill"></div>
+    </div>
+    <span class="chapter-dot is-active" data-chapter="identity"></span>
+    <span class="chapter-dot" data-chapter="short-intro-stage"></span>
+    <span class="chapter-dot" data-chapter="one-pick"></span>
+    <span class="chapter-dot" data-chapter="cinema-archive"></span>
+    <span class="chapter-dot" data-chapter="games-archive"></span>
+    <span class="chapter-dot" data-chapter="scores-archive"></span>
+    <span class="chapter-dot" data-chapter="quotes-archive"></span>
+  </aside>
+
+  <!-- ==========================================================================
+       MOBILE-OPTIMIZED STICKY TOP BAR
+       ========================================================================== -->
+  <header class="fixed top-0 inset-x-0 z-40 bg-[#050506]/85 backdrop-blur-md border-b border-white/[0.08] pt-[env(safe-area-inset-top,0px)]">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 h-12 sm:h-14 flex items-center justify-between gap-3">
+
+      <!-- Right: 'R' Monogram -->
+      <a href="#top" class="flex items-center gap-2 group focus:outline-none">
+        <span class="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.95)]"></span>
+        <span class="font-serifEn text-sm sm:text-base font-bold tracking-widest text-[#f4f4f6] group-hover:text-white transition-colors" dir="ltr">
+          R
+        </span>
+      </a>
+
+      <!-- Center: Compact Mobile Anchor Links -->
+      <nav aria-label="التنقل السريع" class="flex items-center gap-3.5 sm:gap-6 text-[11px] sm:text-xs text-[#9898a3]">
+        <a href="#cinema-archive" class="hover:text-white transition-colors py-1">السينما</a>
+        <a href="#games-archive" class="hover:text-white transition-colors py-1">الألعاب</a>
+        <a href="#scores-archive" class="hover:text-white transition-colors py-1">الموسيقى</a>
+        <a href="#quotes-archive" class="hover:text-white transition-colors py-1">سطور</a>
+      </nav>
+
+      <!-- Left: Live Riyadh Time -->
+      <div class="flex items-center gap-1.5 text-[11px] sm:text-xs text-[#9898a3]">
+        <span class="text-[#f4f4f6]/85">الرياض</span>
+        <span class="text-[#5a5a64]">·</span>
+        <span id="riyadh-time" class="font-en font-medium text-[#f4f4f6]" dir="ltr">--:--</span>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ==========================================================================
+         SECTION 1A: FULL-VIEWPORT MOBILE HERO OPENING
+         ========================================================================== -->
+    <section aria-label="الواجهة" class="relative min-h-[100svh] flex flex-col items-center justify-center px-6 hero-ambient-halo">
+      <div class="relative flex flex-col items-center justify-center select-none">
+        <h1 class="font-serifEn text-[7.5rem] sm:text-[11rem] md:text-[13rem] font-bold leading-none tracking-tight text-white monogram-glow" dir="ltr">
+          R
+        </h1>
+        <div class="mt-5 flex items-center gap-2.5 text-[11px] tracking-[0.26em] text-[#9898a3] uppercase font-en" dir="ltr">
+          <span>RIYADH</span>
+          <span class="w-1 h-1 rounded-full bg-white/40"></span>
+          <span>PERSONAL ARCHIVE</span>
+        </div>
+      </div>
+
+      <!-- Thin Vertical Scroll Cue -->
+      <a href="#identity" aria-label="النزول إلى الهوية" class="absolute bottom-9 inset-x-0 flex flex-col items-center gap-2.5 text-[#9898a3] hover:text-white transition-colors">
+        <span class="text-[11px] tracking-wider">مرر للأسفل</span>
+        <span class="w-px h-10 bg-white/15 overflow-hidden relative block">
+          <span class="scroll-cue-line absolute inset-0 bg-white"></span>
+        </span>
+      </a>
+    </section>
+
+    <!-- ==========================================================================
+         SECTION 1B: IDENTITY CARDS (ONLY 3 FACTS)
+         ========================================================================== -->
+    <section id="identity" data-section-track aria-labelledby="identity-heading" class="max-w-5xl mx-auto px-5 sm:px-8 pt-16 sm:pt-20 pb-8 scroll-mt-14">
+      <div class="mb-7 sm:mb-9 flex items-end justify-between border-b border-white/[0.08] pb-4">
+        <h2 id="identity-heading" class="text-lg sm:text-xl font-semibold text-[#f4f4f6]">
+          الهوية
+        </h2>
+        <span class="font-en text-[11px] text-[#5a5a64]" dir="ltr">01 · IDENTITY</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+        <!-- Fact 1: الاسم -->
+        <div class="spotlight-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between min-h-[132px] sm:min-h-[160px]">
+          <span class="text-xs text-[#9898a3]">الاسم</span>
+          <div class="mt-4 flex items-baseline justify-between">
+            <span class="font-serifEn text-3xl sm:text-4xl font-bold text-white tracking-wider monogram-glow" dir="ltr">
+              R
+            </span>
+            <span class="w-2 h-2 rounded-full bg-white/80 shadow-[0_0_12px_rgba(255,255,255,0.9)]"></span>
+          </div>
+        </div>
+
+        <!-- Fact 2: المدينة -->
+        <div class="spotlight-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between min-h-[132px] sm:min-h-[160px]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-[#9898a3]">المدينة</span>
+            <span id="card-riyadh-clock" class="font-en text-[11px] text-[#9898a3]" dir="ltr">--:--:--</span>
+          </div>
+          <div class="mt-4 flex items-baseline justify-between">
+            <span class="text-2xl sm:text-3xl font-semibold text-[#f4f4f6]">
+              الرياض
+            </span>
+            <span class="font-en text-[11px] text-[#5a5a64]" dir="ltr">GMT+3</span>
+          </div>
+        </div>
+
+        <!-- Fact 3: العمر -->
+        <div class="spotlight-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between min-h-[132px] sm:min-h-[160px]">
+          <span class="text-xs text-[#9898a3]">العمر</span>
+          <div class="mt-4 flex items-baseline justify-between">
+            <span class="font-en text-3xl sm:text-4xl font-bold text-[#f4f4f6] tracking-tight" dir="ltr">
+              21
+            </span>
+            <span class="text-xs text-[#5a5a64]">سنة</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         SECTION 1C: PINNED SCROLLYTELLING INTRO (2 SHORT SENTENCES)
+         ========================================================================== -->
+    <section id="short-intro-stage" data-section-track aria-label="نبذة مختصرة" class="relative h-[170vh] max-w-4xl mx-auto px-6">
+      <div class="sticky top-0 h-[100svh] flex flex-col items-center justify-center">
+        <div class="relative w-full h-48 flex items-center justify-center">
+          <!-- Sentence 1 -->
+          <div id="locked-sentence-1" class="locked-sentence px-2">
+            <p class="text-xl sm:text-3xl md:text-[2.45rem] font-medium leading-[1.65] text-[#f4f4f6] max-w-xl">
+              مساحة هادئة تجمع الأعمال التي تستحق البقاء في الذاكرة.
+            </p>
+          </div>
+
+          <!-- Sentence 2 -->
+          <div id="locked-sentence-2" class="locked-sentence px-2">
+            <p class="text-xl sm:text-3xl md:text-[2.45rem] font-medium leading-[1.65] text-[#f4f4f6] max-w-xl">
+              من السينما والألعاب إلى الموسيقى التي تمنح كل مشهد ثقله الحقيقي.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step Indicators -->
+        <div class="mt-6 flex items-center gap-2" aria-hidden="true">
+          <span id="dot-step-1" class="w-5 h-1 rounded-full bg-white/20 transition-colors duration-300"></span>
+          <span id="dot-step-2" class="w-5 h-1 rounded-full bg-white/20 transition-colors duration-300"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         SECTION 2: "لو بتبدأ بشي واحد" (THE ONE PICK) + "طقوس المتابعة واللعب"
+         ========================================================================== -->
+    <section id="one-pick" data-section-track aria-label="البداية وطقوس المتابعة" class="max-w-5xl mx-auto px-5 sm:px-8 pt-6 pb-16 sm:pb-20 scroll-mt-14">
+
+      <!-- Featured Wide Card: لو بتبدأ بشي واحد -->
+      <div
+        onclick="openDetailModalById('elden-ring')"
+        onkeydown="if(event.key==='Enter' || event.key===' ') { event.preventDefault(); openDetailModalById('elden-ring'); }"
+        tabindex="0"
+        role="button"
+        aria-label="لو بتبدأ بشي واحد: Elden Ring"
+        class="spotlight-card one-pick-card rounded-2xl overflow-hidden cursor-pointer group focus:outline-none focus:ring-2 focus:ring-white/40"
+      >
+        <div class="grid grid-cols-12 items-center">
+          <!-- Compact Vertical Poster on Mobile & Desktop -->
+          <div class="col-span-4 sm:col-span-3 aspect-[2/3] bg-[#070709] overflow-hidden border-l border-white/[0.08]">
+            <img
+              src="https://i.redd.it/9jr2a68dx24b1.png"
+              alt="Elden Ring"
+              referrerpolicy="no-referrer"
+              loading="lazy"
+              onerror="handleImageError(this, 'Elden Ring', '#01')"
+              class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+            />
+          </div>
+
+          <!-- Content -->
+          <div class="col-span-8 sm:col-span-9 p-4 sm:p-7 flex flex-col justify-between gap-3 sm:gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-white/[0.08] border border-white/[0.16] text-[#f4f4f6]">
+                  <span class="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_#fff]"></span>
+                  لو بتبدأ بشي واحد
+                </span>
+                <span class="font-en text-[11px] text-[#5a5a64] hidden sm:inline" dir="ltr">THE ENTRY POINT</span>
+              </div>
+
+              <h3 class="font-en text-lg sm:text-2xl font-extrabold text-[#f4f4f6] group-hover:text-white tracking-tight" dir="ltr">
+                Elden Ring
+              </h3>
+
+              <p class="mt-2 text-xs sm:text-sm leading-[1.8] text-[#f4f4f6]/90 font-light line-clamp-3 sm:line-clamp-none">
+                البوابة الأصدق لذائقتي؛ عالم يفرض هيبته بدون توجيه، وتحدٍّ يكافئ الصبر ويجعل كل انتصار لحظة لا تُنسى.
+              </p>
+            </div>
+
+            <div class="pt-2.5 border-t border-white/[0.08] flex items-center justify-between text-[11px] sm:text-xs text-[#9898a3] group-hover:text-white transition-colors">
+              <span>اقرأ التفاصيل</span>
+              <span class="transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true">←</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- طقوس المتابعة واللعب (3 Compact Cards) -->
+      <div class="mt-10 sm:mt-12">
+        <div class="mb-5 flex items-center justify-between">
+          <h2 class="text-sm sm:text-base font-medium text-[#9898a3]">
+            طقوس المتابعة واللعب
+          </h2>
+          <span class="font-en text-[11px] text-[#5a5a64]" dir="ltr">RITUALS</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+          <!-- Ritual 1: السينما -->
+          <div class="spotlight-card rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-semibold text-[#f4f4f6]">السينما</span>
+              <span class="font-en text-[11px] text-[#5a5a64]" dir="ltr">01</span>
+            </div>
+            <p class="text-xs sm:text-sm leading-[1.85] text-[#9898a3] font-light">
+              مشاهدة ليلية كاملة بدون تشتيت، والتركيز على الإخراج وبناء التوتر.
+            </p>
+          </div>
+
+          <!-- Ritual 2: الألعاب -->
+          <div class="spotlight-card rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-semibold text-[#f4f4f6]">الألعاب</span>
+              <span class="font-en text-[11px] text-[#5a5a64]" dir="ltr">02</span>
+            </div>
+            <p class="text-xs sm:text-sm leading-[1.85] text-[#9898a3] font-light">
+              استكشاف كل زاوية بدون استعجال، وتفضيل التحدي العالي والقصة العميقة.
+            </p>
+          </div>
+
+          <!-- Ritual 3: الموسيقى -->
+          <div class="spotlight-card rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-semibold text-[#f4f4f6]">الموسيقى</span>
+              <span class="font-en text-[11px] text-[#5a5a64]" dir="ltr">03</span>
+            </div>
+            <p class="text-xs sm:text-sm leading-[1.85] text-[#9898a3] font-light">
+              تفضيل التوزيع الأوركسترالي والدرامي الذي يرفع ثقل المشهد.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==========================================================================
+         SECTION 3: الأفلام والمسلسلات (2-COLUMN MOBILE POSTER GRID, 7 WORKS)
+         ========================================================================== -->
+    <section id="cinema-archive" data-section-track aria-labelledby="cinema-heading" class="max-w-5xl mx-auto px-5 sm:px-8 py-14 sm:py-20 scroll-mt-14">
+      <div class="mb-8 sm:mb-10 border-b border-white/[0.08] pb-4 flex items-end justify-between gap-3">
+        <div>
+          <h2 id="cinema-heading" class="text-xl sm:text-2xl font-semibold text-[#f4f4f6]">
+            الأفلام والمسلسلات
+          </h2>
+          <p class="text-xs sm:text-sm text-[#9898a3] mt-1.5">
+            اضغط على أي عمل لقراءة الرأي الكامل
+          </p>
+        </div>
+        <span class="font-en text-[11px] text-[#9898a3]" dir="ltr">CINEMA (07)</span>
+      </div>
+
+      <!-- 2-Column Crisp Grid on Mobile, 3-Column on Desktop -->
+      <div id="cinema-grid" class="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-6">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         SECTION 4: الألعاب المصنّفة (#01 TO #04)
+         ========================================================================== -->
+    <section id="games-archive" data-section-track aria-labelledby="games-heading" class="max-w-5xl mx-auto px-5 sm:px-8 py-14 sm:py-20 scroll-mt-14">
+      <div class="mb-8 sm:mb-10 border-b border-white/[0.08] pb-4 flex items-end justify-between gap-3">
+        <div>
+          <h2 id="games-heading" class="text-xl sm:text-2xl font-semibold text-[#f4f4f6]">
+            الألعاب المصنّفة
+          </h2>
+          <p class="text-xs sm:text-sm text-[#9898a3] mt-1.5">
+            الترتيب من الأول إلى الرابع مع سبب كل مركز
+          </p>
+        </div>
+        <span class="font-en text-[11px] text-[#9898a3]" dir="ltr">GAMES (04)</span>
+      </div>
+
+      <!-- 2-Column Grid on Mobile, 4-Column on Desktop -->
+      <div id="games-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         SECTION 5: مقطوعات وموسيقى تصويرية (NAMES ONLY — NO PLAY BUTTON, NO TEXT)
+         ========================================================================== -->
+    <section id="scores-archive" data-section-track aria-labelledby="scores-heading" class="max-w-5xl mx-auto px-5 sm:px-8 py-14 sm:py-20 scroll-mt-14">
+      <div class="mb-8 sm:mb-10 border-b border-white/[0.08] pb-4 flex items-end justify-between gap-3">
+        <div>
+          <h2 id="scores-heading" class="text-xl sm:text-2xl font-semibold text-[#f4f4f6]">
+            مقطوعات وموسيقى تصويرية
+          </h2>
+        </div>
+        <span class="font-en text-[11px] text-[#9898a3]" dir="ltr">SOUNDTRACKS (04)</span>
+      </div>
+
+      <div id="scores-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         SECTION 6: سطور علقت (MEMORABLE LINES)
+         ========================================================================== -->
+    <section id="quotes-archive" data-section-track aria-labelledby="quotes-heading" class="max-w-5xl mx-auto px-5 sm:px-8 pt-12 pb-24 sm:pb-28 scroll-mt-14">
+      <div class="mb-8 sm:mb-10 border-b border-white/[0.08] pb-4 flex items-end justify-between gap-3">
+        <h2 id="quotes-heading" class="text-xl sm:text-2xl font-semibold text-[#f4f4f6]">
+          سطور علقت
+        </h2>
+        <span class="font-en text-[11px] text-[#9898a3]" dir="ltr">LINES (03)</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+        <!-- Quote 1 -->
+        <article class="spotlight-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6">
+          <div>
+            <blockquote class="font-en text-base sm:text-lg font-semibold leading-relaxed text-[#f4f4f6]" dir="ltr">
+              “A man who doesn’t spend time with his family can never be a real man.”
+            </blockquote>
+            <p class="mt-3 text-xs leading-[1.8] text-[#9898a3] font-light">
+              قاعدة تختصر ميزان القوة والمسؤولية في الفيلم كله.
+            </p>
+          </div>
+          <div class="border-t border-white/[0.08] pt-3.5 flex items-center justify-between text-[11px] text-[#9898a3]" dir="ltr">
+            <span class="font-en font-medium text-[#f4f4f6]/85">Vito Corleone</span>
+            <span class="font-en text-[#5a5a64]">The Godfather · 1972</span>
+          </div>
+        </article>
+
+        <!-- Quote 2 -->
+        <article class="spotlight-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6">
+          <div>
+            <blockquote class="font-en text-base sm:text-lg font-semibold leading-relaxed text-[#f4f4f6]" dir="ltr">
+              “The winner takes it all.”
+            </blockquote>
+            <p class="mt-3 text-xs leading-[1.8] text-[#9898a3] font-light">
+              أبسط جملة تحمل أكبر قدر من الانكسار الصامت بين أخوين.
+            </p>
+          </div>
+          <div class="border-t border-white/[0.08] pt-3.5 flex items-center justify-between text-[11px] text-[#9898a3]" dir="ltr">
+            <span class="font-en font-medium text-[#f4f4f6]/85">Jimmy & Chuck McGill</span>
+            <span class="font-en text-[#5a5a64]">Better Call Saul</span>
+          </div>
+        </article>
+
+        <!-- Quote 3 -->
+        <article class="spotlight-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6">
+          <div>
+            <blockquote class="font-en text-base sm:text-lg font-semibold leading-relaxed text-[#f4f4f6]" dir="ltr">
+              “You either die a hero, or you live long enough to see yourself become the villain.”
+            </blockquote>
+            <p class="mt-3 text-xs leading-[1.8] text-[#9898a3] font-light">
+              الخط الفاصل الذي يدور حوله الصراع الأخلاقي في غوثام.
+            </p>
+          </div>
+          <div class="border-t border-white/[0.08] pt-3.5 flex items-center justify-between text-[11px] text-[#9898a3]" dir="ltr">
+            <span class="font-en font-medium text-[#f4f4f6]/85">Harvey Dent</span>
+            <span class="font-en text-[#5a5a64]">The Dark Knight · 2008</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+       CLEAN HUMAN FOOTER
+       ========================================================================== -->
+  <footer class="border-t border-white/[0.08] bg-[#060608]">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] sm:text-xs text-[#9898a3]">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.85)]"></span>
+        <span class="font-serifEn font-bold text-[#f4f4f6]" dir="ltr">R</span>
+        <span class="text-[#5a5a64]">·</span>
+        <span class="font-en text-[#9898a3]" dir="ltr">HTML5 · CSS3 · Vanilla JS</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2.5 text-[#9898a3]">
+        <span>7 أعمال · 4 ألعاب · 4 مقطوعات</span>
+        <span class="text-[#5a5a64]">·</span>
+        <span>آخر تحديث: ديسمبر 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       MOBILE BOTTOM-SHEET / DESKTOP CENTERED DETAIL MODAL
+       ========================================================================== -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-6">
+    <!-- Backdrop -->
+    <div onclick="closeDetailModal()" class="modal-backdrop fixed inset-0 opacity-0"></div>
+
+    <!-- Modal Box -->
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      class="modal-dialog-box relative w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl max-h-[88svh] flex flex-col opacity-0 translate-y-8 overflow-hidden"
+    >
+      <!-- Mobile Bottom-Sheet Drag Handle -->
+      <div class="sm:hidden pt-2.5 pb-1 flex justify-center" aria-hidden="true">
+        <span class="w-10 h-1 rounded-full bg-white/20"></span>
+      </div>
+
+      <!-- Top Bar -->
+      <div class="px-5 sm:px-6 py-3.5 border-b border-white/[0.09] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs text-[#9898a3]">
+          <span id="modal-category-badge" class="px-2.5 py-1 rounded-md bg-white/[0.05] border border-white/[0.12] text-[#f4f4f6]">
+            2023 · فيلم
+          </span>
+          <span id="modal-index-indicator" class="font-en text-[11px] text-[#5a5a64]" dir="ltr">01 / 11</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="copy-opinion-btn"
+            onclick="copyCurrentOpinion()"
+            class="text-xs text-[#f4f4f6] hover:bg-white/[0.1] px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.14] transition-colors cursor-pointer"
+          >
+            نسخ الرأي
+          </button>
+
+          <button
+            onclick="closeDetailModal()"
+            aria-label="إغلاق"
+            class="text-xs text-[#9898a3] hover:text-white px-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] transition-colors cursor-pointer"
+          >
+            إغلاق ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="p-5 sm:p-7 overflow-y-auto">
+        <div class="grid grid-cols-12 gap-5 sm:gap-7 items-start">
+
+          <!-- Poster / Cover Artwork -->
+          <div class="col-span-4 sm:col-span-4">
+            <div class="rounded-xl overflow-hidden border border-white/[0.15] shadow-[0_0_28px_rgba(255,255,255,0.10)] aspect-[2/3] bg-[#070709]">
+              <img
+                id="modal-artwork"
+                src=""
+                alt=""
+                referrerpolicy="no-referrer"
+                class="w-full h-full object-cover object-top"
+              />
+            </div>
+          </div>
+
+          <!-- Header Meta -->
+          <div class="col-span-8 sm:col-span-8 flex flex-col justify-center">
+            <span id="modal-personal-tag" class="self-start inline-block text-[11px] px-2.5 py-1 rounded-md bg-white/[0.06] border border-white/[0.14] text-[#f4f4f6] mb-2.5">
+              إخراج استثنائي
+            </span>
+
+            <h3 id="modal-title" class="font-en text-xl sm:text-2xl font-extrabold text-[#f4f4f6] tracking-tight leading-snug" dir="ltr">
+              Title
+            </h3>
+
+            <p id="modal-subtitle" class="font-en text-[11px] sm:text-xs text-[#9898a3] mt-1.5" dir="ltr">
+              Directed by ...
+            </p>
+          </div>
+
+          <!-- Full Review & Memorable Moment (Full Width on Mobile for Comfortable Reading) -->
+          <div class="col-span-12 space-y-5 pt-2 border-t border-white/[0.08]">
+            <div>
+              <span id="modal-opinion-label" class="text-xs text-[#9898a3] block mb-2.5">الرأي الكامل</span>
+              <div id="modal-full-text" class="space-y-3.5 text-sm sm:text-base leading-[1.9] text-[#f4f4f6] font-light">
+                <!-- Paragraphs injected dynamically -->
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-white/[0.03] border border-white/[0.1] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+              <span class="text-xs text-[#9898a3] block mb-1">لقطة عالقة</span>
+              <p id="modal-memorable" class="text-xs sm:text-sm text-[#f4f4f6]/95 leading-relaxed">
+                ...
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Bottom Navigation Bar: Previous & Next -->
+      <div class="px-5 sm:px-6 py-3 border-t border-white/[0.09] bg-[#08080b] flex items-center justify-between gap-3">
+        <button
+          onclick="navigateModal(-1)"
+          class="flex items-center gap-1.5 text-xs sm:text-sm text-[#9898a3] hover:text-white px-3 py-2 rounded-lg hover:bg-white/[0.05] transition-colors cursor-pointer"
+        >
+          <span aria-hidden="true">→</span>
+          <span>السابق</span>
+        </button>
+
+        <span id="modal-next-preview" class="font-en text-[11px] text-[#5a5a64] truncate max-w-[140px] sm:max-w-xs" dir="ltr">
+          ...
+        </span>
+
+        <button
+          onclick="navigateModal(1)"
+          class="flex items-center gap-1.5 text-xs sm:text-sm text-[#9898a3] hover:text-white px-3 py-2 rounded-lg hover:bg-white/[0.05] transition-colors cursor-pointer"
+        >
+          <span>التالي</span>
+          <span aria-hidden="true">←</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       TOAST NOTIFICATION FOR COPY FEEDBACK
+       ========================================================================== -->
+  <div
+    id="copy-toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 translate-y-3 transition-all duration-300"
+  >
+    <div class="px-4 py-2.5 rounded-xl bg-[#111116] border border-white/20 shadow-[0_0_28px_rgba(255,255,255,0.16)] text-xs text-[#f4f4f6] flex items-center gap-2 whitespace-nowrap">
+      <span class="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_#fff]"></span>
+      <span>تم نسخ الرأي إلى الحافظة</span>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================================================
+    // 1. ARCHIVE DATA: 7 MOVIES/SERIES + 4 RANKED GAMES + 4 SOUNDTRACKS
+    // ==========================================================================
+    const MOVIES_AND_SERIES = [
+      {
+        id: 'oppenheimer',
+        section: 'cinema',
+        title: 'Oppenheimer',
+        meta: '2023 · فيلم',
+        subtitle: 'Directed by Christopher Nolan',
+        tag: 'إخراج استثنائي',
+        image: 'https://www.originalfilmart.com/cdn/shop/files/oppenheimer_2023_teaser_original_film_art_5000x.webp?v=1761772414',
+        shortOpinion: 'توتر بصري وصوتي يشدك ثلاث ساعات كاملة بدون لحظة ملل.',
+        fullOpinion: [
+          'توتر بصري وصوتي يشدك ثلاث ساعات كاملة بدون لحظة ملل واحدة. كريستوفر نولان ركّز على الصراع النفسي والعبء الأخلاقي للشخصية أكثر من تركيزه على الانفجار نفسه، وهذا ما منح الفيلم ثقله الحقيقي.',
+          'إيقاع المونتاج المتنقل بين الخطوط الزمنية والموسيقى التصويرية خلقا حالة ضغط مستمرة تجعلك منتبهاً لكل نظرة وكل كلمة في جلسات الاستماع.'
+        ],
+        memorable: 'لحظة الصمت المطبق قبل وصول موجة الصوت في تجربة ترينيتي، ونظرة أوبنهايمر في القاعة بعد خطابه.'
+      },
+      {
+        id: 'the-dark-knight',
+        section: 'cinema',
+        title: 'The Dark Knight',
+        meta: '2008 · فيلم',
+        subtitle: 'Directed by Christopher Nolan',
+        tag: 'مرجع سينمائي',
+        image: 'https://i.ebayimg.com/00/s/MTYwMFgxMDM1/z/8hwAAOSwPnxh0HPJ/$_57.JPG?set_id=8800005007',
+        shortOpinion: 'أعلى نقطة وصلت لها أفلام الجريمة، وحضور الجوكر هنا لا يتكرر.',
+        fullOpinion: [
+          'أعلى نقطة وصلت لها أفلام الجريمة والأبطال لأنه يقدّم مدينة غوثام كمسرح لصراع مبادئ واقعي ومظلم بعيداً عن القوالب المعتادة.',
+          'حضور الجوكر وكتابته هنا قلب موازين الفيلم بالكامل وجعل كل مشهد يظهر فيه مشحوناً بالتوتر وعدم التوقع.'
+        ],
+        memorable: 'مشهد التحقيق في غرفة الشرطة بين باتمان والجوكر؛ حوار مكثف يلخص فكرة الفيلم كاملة.'
+      },
+      {
+        id: 'project-hail-mary',
+        section: 'cinema',
+        title: 'Project Hail Mary',
+        meta: '2026 · فيلم',
+        subtitle: 'Directed by Phil Lord & Christopher Miller',
+        tag: 'خيال علمي متقن',
+        image: 'https://www.reeldeals.com/images/items/projecthailmaryreg.jpg',
+        shortOpinion: 'رحلة فضاء إنسانية ذكية تجمع بين العلم والوحدة ورفقة غير متوقعة.',
+        fullOpinion: [
+          'رحلة فضاء إنسانية ذكية تجمع بين المنطق العلمي وشعور العزلة المطلقة في أعماق الفضاء بدون أي مبالغة مفتعلة.',
+          'العمل نجح في الموازنة بين خطورة المهمة والجانب الإنساني الدافئ الذي يربطك بالشخصية من أول لحظة استيقاظ في المركبة.'
+        ],
+        memorable: 'محاولات التواصل وبناء لغة مشتركة وسط العزلة الكاملة في الفضاء.'
+      },
+      {
+        id: 'the-odyssey',
+        section: 'cinema',
+        title: 'The Odyssey',
+        meta: '2026 · فيلم',
+        subtitle: 'Directed by Christopher Nolan',
+        tag: 'ملحمة بصرية',
+        image: 'https://i.ebayimg.com/images/g/1isAAeSwcuNqJc-k/s-l1200.png',
+        shortOpinion: 'معالجة بصرية ضخمة تعيد صياغة الأسطورة بثقل سينمائي حقيقي.',
+        fullOpinion: [
+          'معالجة بصرية ضخمة تعيد صياغة الأسطورة بثقل سينمائي حقيقي يعتمد على التصوير الواقعي وقسوة الطبيعة والبحر.',
+          'الرحلة الطويلة للعودة وصراع الإنسان مع الزمن والقدر قُدّمت بهيبة بصرية وصوتية تبقى عالقة في الذهن بعد الخروج من الصالة.'
+        ],
+        memorable: 'مشاهد الإبحار وسط العواصف وتصوير البحر المفتوح بعدسات IMAX.'
+      },
+      {
+        id: 'the-godfather',
+        section: 'cinema',
+        title: 'The Godfather',
+        meta: '1972 · فيلم',
+        subtitle: 'Directed by Francis Ford Coppola',
+        tag: 'عمل للتاريخ',
+        image: 'https://i.ebayimg.com/images/g/EtcAAOSwIp9nAX5I/s-l1200.jpg',
+        shortOpinion: 'هيبة الحوار وتحول مايكل يجعلانه الدرس الأول في بناء الشخصيات.',
+        fullOpinion: [
+          'هيبة الحوار وتحول مايكل كورليوني التدريجي من شاب بعيد عن شؤون العائلة إلى القائد الأكثر صرامة يجعلانه الدرس الأول في بناء الشخصيات.',
+          'الهدوء الذي يغلف كل مشهد هو مصدر القوة الحقيقي، حيث كل نظرة وكل جملة تحمل تبعات لا رجعة فيها.'
+        ],
+        memorable: 'مشهد المطعم الشهير وتصاعد صوت القطار في الخلفية قبل لحظة الحسم.'
+      },
+      {
+        id: 'better-call-saul',
+        section: 'cinema',
+        title: 'Better Call Saul',
+        meta: '2015–2022 · مسلسل',
+        subtitle: 'Created by Vince Gilligan & Peter Gould',
+        tag: 'كتابة محكمة',
+        image: 'https://i.ebayimg.com/images/g/KbAAAOSwpCRfBNqq/s-l1200.jpg',
+        shortOpinion: 'بناء بطيء يثبت أن التفاصيل الصغيرة تصنع أعظم التحولات الدرامية.',
+        fullOpinion: [
+          'بناء بطيء وهادئ يثبت أن التفاصيل الصغيرة والصبر في السرد يصنعان أعظم التحولات الدرامية.',
+          'الكاميرا هنا تتحدث أحياناً أكثر من الحوار، وكل تفصيلة صغيرة في البدايات لها ثمنها المؤلم في الفصول الأخيرة.'
+        ],
+        memorable: 'المشاهد الافتتاحية بالأبيض والأسود وحوارات المواجهة الهادئة بين جيمي وتشاك.'
+      },
+      {
+        id: 'breaking-bad',
+        section: 'cinema',
+        title: 'Breaking Bad',
+        meta: '2008–2013 · مسلسل',
+        subtitle: 'Created by Vince Gilligan',
+        tag: 'تصاعد لا يرحم',
+        image: 'https://i.ebayimg.com/images/g/eKEAAOxyOMdS4U2W/s-l400.jpg',
+        shortOpinion: 'رحلة سقوط أخلاقي متصاعدة من أول حلقة حتى المشهد الأخير.',
+        fullOpinion: [
+          'رحلة سقوط أخلاقي متصاعدة من أول حلقة حتى المشهد الأخير؛ تشاهد تحول الإنسان أمامك خطوة بخطوة بواقعية مذهلة.',
+          'إحكام البناء الدرامي من البداية للنهاية يجعل كل موسم أعلى توتراً وإقناعاً من الذي سبقه.'
+        ],
+        memorable: 'مواجهة الصحراء في الموسم الخامس ولحظة الاعتراف الصريح في الحلقة الأخيرة.'
+      }
+    ];
+
+    const RANKED_GAMES = [
+      {
+        id: 'elden-ring',
+        section: 'game',
+        rank: '01',
+        title: 'Elden Ring',
+        meta: '2022 · #01',
+        subtitle: 'FromSoftware · Action RPG',
+        tag: 'المركز الأول · #01',
+        image: 'https://i.redd.it/9jr2a68dx24b1.png',
+        shortOpinion: 'حرية استكشاف مطلقة، تصميم زعماء يفرض هيبته، وتجربة تكافئ الصبر.',
+        fullOpinion: [
+          'حرية استكشاف مطلقة تتركك تكتشف العالم بنفسك بدون توجيه ممل، مع تصميم زعماء وعالم يفرض هيبته في كل زاوية.',
+          'تجربة تكافئ الصبر والإصرار في كل مواجهة، وتمنحك شعوراً حقيقياً بالإنجاز بعد كل معركة صعبة.'
+        ],
+        memorable: 'لحظة الخروج الأولى إلى أراضي Limgrave ورؤية شجرة Erdtree الذهبية تملأ الأفق.'
+      },
+      {
+        id: 'plague-tale-requiem',
+        section: 'game',
+        rank: '02',
+        title: 'A Plague Tale: Requiem',
+        meta: '2022 · #02',
+        subtitle: 'Asobo Studio · Narrative Adventure',
+        tag: 'المركز الثاني · #02',
+        image: 'https://cdnb.artstation.com/p/assets/images/images/055/392/389/large/david-blatt-plaguetale-final-web.jpg?1666831941',
+        shortOpinion: 'سرد عاطفي ثقيل وموسيقى تلامس الأعصاب ونهاية تبقى عالقة طويلاً.',
+        fullOpinion: [
+          'سرد عاطفي ثقيل يتصاعد بصدق نادر، مدعوم بموسيقى تصويرية تلامس الأعصاب وترفع التوتر في كل فصل.',
+          'نهاية جريئة ومؤثرة تبقى عالقة في الذاكرة طويلاً بعد إغلاق اللعبة.'
+        ],
+        memorable: 'الفصل الأخير والموسيقى الوترية المرافقة لقرار النهاية الصعب.'
+      },
+      {
+        id: 'resident-evil-7',
+        section: 'game',
+        rank: '03',
+        title: 'Resident Evil 7: Biohazard',
+        meta: '2017 · #03',
+        subtitle: 'Capcom · Survival Horror',
+        tag: 'المركز الثالث · #03',
+        image: 'https://i.redd.it/xq7xyf70ln271.jpg',
+        shortOpinion: 'عودة حقيقية للرعب النفسي الخانق بالمنظور الأول وأجواء بيت بيكر.',
+        fullOpinion: [
+          'عودة حقيقية للرعب النفسي الخانق بالمنظور الأول، حيث كل ممر مظلم وكل صوت خلف الجدران يرفع مستوى التوتر.',
+          'أجواء بيت عائلة بيكر وإدارة الموارد المحدودة أعادت للسلسلة هيبة رعب البقاء الأصيل.'
+        ],
+        memorable: 'التجول في ممرات البيت القديم المظلمة وصوت الخطوات الثقيلة في الممر.'
+      },
+      {
+        id: 'uncharted-4',
+        section: 'game',
+        rank: '04',
+        title: "Uncharted 4: A Thief's End",
+        meta: '2016 · #04',
+        subtitle: 'Naughty Dog · Action Adventure',
+        tag: 'المركز الرابع · #04',
+        image: 'https://upload.wikimedia.org/wikipedia/en/1/1a/Uncharted_4_box_artwork.jpg',
+        shortOpinion: 'ذروة المغامرة السينمائية بإخراج متقن وخاتمة تليق بناثان دريك.',
+        fullOpinion: [
+          'ذروة المغامرة السينمائية بإخراج متقن وحوارات طبيعية بين الشخصيات تجعل كل لحظة نابضة بالحياة.',
+          'خاتمة متزنة ومؤثرة تليق برحلة ناثان دريك وتترك انطباعاً دافئاً لا يُنسى.'
+        ],
+        memorable: 'مطاردة مدغشقر والمشهد الهادئ على الشاطئ في خاتمة اللعبة.'
+      }
+    ];
+
+    // SOUNDTRACKS: STRICTLY NAMES, COMPOSER & SOURCE ONLY (NO PLAY BUTTON, NO EXPLANATION)
+    const SOUNDTRACK_SCORES = [
+      {
+        index: '01',
+        title: 'A Plague Tale: Requiem — Main Theme',
+        composer: 'Olivier Derivière',
+        source: 'A Plague Tale: Requiem'
+      },
+      {
+        index: '02',
+        title: 'Gehrman, The First Hunter',
+        composer: 'Tsukasa Saitoh',
+        source: 'Bloodborne'
+      },
+      {
+        index: '03',
+        title: 'Cornfield Chase',
+        composer: 'Hans Zimmer',
+        source: 'Interstellar'
+      },
+      {
+        index: '04',
+        title: 'Gwyn, Lord of Cinder',
+        composer: 'Motoi Sakuraba',
+        source: 'Dark Souls'
+      }
+    ];
+
+    const ALL_ARCHIVE_ITEMS = [...MOVIES_AND_SERIES, ...RANKED_GAMES];
+    let currentModalIndex = 0;
+
+    // ==========================================================================
+    // 2. GRACEFUL DARK TYPOGRAPHIC FALLBACK IF EXTERNAL POSTER FAILS
+    // ==========================================================================
+    function handleImageError(imgEl, title, meta) {
+      if (imgEl.dataset.fallbackApplied === 'true') return;
+      imgEl.dataset.fallbackApplied = 'true';
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 400;
+      canvas.height = 600;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#08080b';
+      ctx.fillRect(0, 0, 400, 600);
+
+      const grad = ctx.createRadialGradient(200, 270, 12, 200, 270, 230);
+      grad.addColorStop(0, 'rgba(255,255,255,0.09)');
+      grad.addColorStop(1, 'rgba(5,5,6,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 400, 600);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(18, 18, 364, 564);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.font = '600 13px "Inter", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(meta, 200, 272);
+
+      ctx.fillStyle = '#f4f4f6';
+      ctx.font = '700 22px "Inter", sans-serif';
+      ctx.fillText(title, 200, 310);
+
+      imgEl.src = canvas.toDataURL('image/png');
+    }
+
+    // ==========================================================================
+    // 3. RENDER CINEMA & SERIES CARDS (2-COL MOBILE GRID)
+    // ==========================================================================
+    function renderCinemaCards() {
+      const container = document.getElementById('cinema-grid');
+      if (!container) return;
+
+      container.innerHTML = MOVIES_AND_SERIES.map((item) => {
+        const globalIndex = ALL_ARCHIVE_ITEMS.findIndex((x) => x.id === item.id);
+
+        return `
+          <article
+            onclick="openDetailModal(${globalIndex})"
+            onkeydown="if(event.key==='Enter' || event.key===' ') { event.preventDefault(); openDetailModal(${globalIndex}); }"
+            tabindex="0"
+            role="button"
+            aria-label="${item.title} — اضغط لقراءة الرأي الكامل"
+            class="spotlight-card rounded-2xl overflow-hidden flex flex-col cursor-pointer group focus:outline-none focus:ring-2 focus:ring-white/40"
+          >
+            <!-- Real Official Poster -->
+            <div class="media-artwork">
+              <img
+                src="${item.image}"
+                alt="${item.title} Poster"
+                referrerpolicy="no-referrer"
+                loading="lazy"
+                onerror="handleImageError(this, '${item.title.replace(/'/g, "\\'")}', '${item.meta}')"
+              />
+              <div class="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-10">
+                <span class="inline-block text-[10px] sm:text-[11px] font-medium px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md bg-black/75 backdrop-blur-md border border-white/[0.16] text-[#f4f4f6]">
+                  ${item.tag}
+                </span>
+              </div>
+            </div>
+
+            <!-- Card Content -->
+            <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
+              <div>
+                <h3 class="font-en text-sm sm:text-lg font-bold text-[#f4f4f6] group-hover:text-white transition-colors tracking-tight leading-snug" dir="ltr">
+                  ${item.title}
+                </h3>
+                <div class="text-[11px] sm:text-xs text-[#9898a3] mt-0.5">
+                  ${item.meta}
+                </div>
+
+                <!-- Short Arabic Opinion Underneath -->
+                <p class="mt-2.5 text-xs sm:text-sm leading-[1.75] text-[#f4f4f6]/90 font-light">
+                  ${item.shortOpinion}
+                </p>
+              </div>
+
+              <div class="pt-2.5 border-t border-white/[0.08] flex items-center justify-between text-[11px] sm:text-xs text-[#9898a3] group-hover:text-white transition-colors">
+                <span>الرأي الكامل</span>
+                <span class="transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true">←</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==========================================================================
+    // 4. RENDER RANKED GAMES CARDS (#01 TO #04)
+    // ==========================================================================
+    function renderGameCards() {
+      const container = document.getElementById('games-grid');
+      if (!container) return;
+
+      container.innerHTML = RANKED_GAMES.map((game) => {
+        const globalIndex = ALL_ARCHIVE_ITEMS.findIndex((x) => x.id === game.id);
+
+        return `
+          <article
+            onclick="openDetailModal(${globalIndex})"
+            onkeydown="if(event.key==='Enter' || event.key===' ') { event.preventDefault(); openDetailModal(${globalIndex}); }"
+            tabindex="0"
+            role="button"
+            aria-label="#${game.rank} ${game.title} — اضغط للتفاصيل"
+            class="spotlight-card rounded-2xl overflow-hidden flex flex-col cursor-pointer group focus:outline-none focus:ring-2 focus:ring-white/40"
+          >
+            <!-- Real Official Game Cover -->
+            <div class="media-artwork">
+              <img
+                src="${game.image}"
+                alt="${game.title} Cover"
+                referrerpolicy="no-referrer"
+                loading="lazy"
+                onerror="handleImageError(this, '${game.title.replace(/'/g, "\\'")}', '#${game.rank}')"
+              />
+              <div class="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-10">
+                <span class="font-en inline-flex items-center justify-center text-[11px] sm:text-xs font-extrabold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-md bg-black/80 backdrop-blur-md border border-white/[0.24] text-white shadow-[0_0_16px_rgba(255,255,255,0.22)]" dir="ltr">
+                  #${game.rank}
+                </span>
+              </div>
+            </div>
+
+            <!-- Card Content -->
+            <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
+              <div>
+                <h3 class="font-en text-sm sm:text-base font-bold text-[#f4f4f6] group-hover:text-white transition-colors tracking-tight leading-snug" dir="ltr">
+                  ${game.title}
+                </h3>
+                <span class="font-en text-[10px] sm:text-[11px] text-[#5a5a64] block mt-0.5" dir="ltr">
+                  ${game.subtitle}
+                </span>
+
+                <!-- Reason for Ranking -->
+                <p class="mt-2.5 text-xs sm:text-sm leading-[1.75] text-[#f4f4f6]/90 font-light">
+                  ${game.shortOpinion}
+                </p>
+              </div>
+
+              <div class="pt-2.5 border-t border-white/[0.08] flex items-center justify-between text-[11px] sm:text-xs text-[#9898a3] group-hover:text-white transition-colors">
+                <span>التفاصيل</span>
+                <span class="transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true">←</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==========================================================================
+    // 5. RENDER SOUNDTRACK CARDS (NAMES & SOURCE ONLY — NO BUTTON, NO EXPLANATION)
+    // ==========================================================================
+    function renderScoreCards() {
+      const container = document.getElementById('scores-grid');
+      if (!container) return;
+
+      container.innerHTML = SOUNDTRACK_SCORES.map((score) => `
+        <article class="spotlight-card rounded-2xl p-5 sm:p-6 flex items-center justify-between gap-4" dir="ltr">
+          <div class="min-w-0 flex-1">
+            <h3 class="font-en text-sm sm:text-base font-bold text-[#f4f4f6] tracking-tight truncate">
+              ${score.title}
+            </h3>
+            <p class="font-en text-[11px] sm:text-xs text-[#9898a3] mt-1 truncate">
+              ${score.composer} · ${score.source}
+            </p>
+          </div>
+
+          <span class="font-en text-xs font-semibold text-[#5a5a64] shrink-0">
+            ${score.index}
+          </span>
+        </article>
+      `).join('');
+    }
+
+    // ==========================================================================
+    // 6. POINTER-TRACKING WHITE SPOTLIGHT GLOW
+    // ==========================================================================
+    function attachPointerSpotlight() {
+      document.addEventListener('pointermove', (e) => {
+        const cards = document.querySelectorAll('.spotlight-card');
+        cards.forEach((card) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          card.style.setProperty('--mouse-x', `${x}px`);
+          card.style.setProperty('--mouse-y', `${y}px`);
+        });
+      }, { passive: true });
+    }
+
+    // ==========================================================================
+    // 7. PINNED SCROLLYTELLING + MINIMAL LEFT CHAPTER PROGRESS RAIL
+    // ==========================================================================
+    function updateScrollEffects() {
+      // A. Pinned Scrollytelling (2 Sentences)
+      const stage = document.getElementById('short-intro-stage');
+      const s1 = document.getElementById('locked-sentence-1');
+      const s2 = document.getElementById('locked-sentence-2');
+      const dot1 = document.getElementById('dot-step-1');
+      const dot2 = document.getElementById('dot-step-2');
+
+      if (stage && s1 && s2) {
+        const rect = stage.getBoundingClientRect();
+        const scrollableDistance = rect.height - window.innerHeight;
+        if (scrollableDistance > 0) {
+          const progress = -rect.top / scrollableDistance;
+
+          if (progress < 0.06) {
+            s1.classList.remove('is-visible', 'is-passed');
+            s2.classList.remove('is-visible', 'is-passed');
+            dot1.style.backgroundColor = 'rgba(255,255,255,0.2)';
+            dot2.style.backgroundColor = 'rgba(255,255,255,0.2)';
+          } else if (progress >= 0.06 && progress < 0.52) {
+            s1.classList.add('is-visible');
+            s1.classList.remove('is-passed');
+            s2.classList.remove('is-visible', 'is-passed');
+            dot1.style.backgroundColor = 'rgba(255,255,255,0.92)';
+            dot2.style.backgroundColor = 'rgba(255,255,255,0.2)';
+          } else if (progress >= 0.52 && progress <= 1.08) {
+            s1.classList.remove('is-visible');
+            s1.classList.add('is-passed');
+            s2.classList.add('is-visible');
+            s2.classList.remove('is-passed');
+            dot1.style.backgroundColor = 'rgba(255,255,255,0.2)';
+            dot2.style.backgroundColor = 'rgba(255,255,255,0.92)';
+          } else {
+            s1.classList.remove('is-visible');
+            s1.classList.add('is-passed');
+            s2.classList.remove('is-visible');
+            s2.classList.add('is-passed');
+          }
+        }
+      }
+
+      // B. Minimal Left Chapter Line & Active Section Dots
+      const fillEl = document.getElementById('chapter-progress-fill');
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (fillEl && docHeight > 0) {
+        const pct = Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100));
+        fillEl.style.height = `${pct}%`;
+      }
+
+      const trackedSections = document.querySelectorAll('[data-section-track]');
+      const dots = document.querySelectorAll('.chapter-dot');
+      let currentChapterId = 'identity';
+
+      trackedSections.forEach((sec) => {
+        const top = sec.getBoundingClientRect().top;
+        if (top <= window.innerHeight * 0.45) {
+          currentChapterId = sec.id;
+        }
+      });
+
+      dots.forEach((dot) => {
+        if (dot.dataset.chapter === currentChapterId) {
+          dot.classList.add('is-active');
+        } else {
+          dot.classList.remove('is-active');
+        }
+      });
+    }
+
+    let scrollScheduled = false;
+    window.addEventListener('scroll', () => {
+      if (!scrollScheduled) {
+        window.requestAnimationFrame(() => {
+          updateScrollEffects();
+          scrollScheduled = false;
+        });
+        scrollScheduled = true;
+      }
+    }, { passive: true });
+
+    // ==========================================================================
+    // 8. DETAIL MODAL LOGIC (MOBILE BOTTOM-SHEET + DESKTOP MODAL)
+    // ==========================================================================
+    function populateModalContent(index) {
+      const total = ALL_ARCHIVE_ITEMS.length;
+      currentModalIndex = ((index % total) + total) % total;
+      const item = ALL_ARCHIVE_ITEMS[currentModalIndex];
+      const nextItem = ALL_ARCHIVE_ITEMS[(currentModalIndex + 1) % total];
+
+      document.getElementById('modal-category-badge').textContent = item.meta;
+      document.getElementById('modal-index-indicator').textContent =
+        `${String(currentModalIndex + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+
+      document.getElementById('modal-personal-tag').textContent = item.tag;
+      document.getElementById('modal-title').textContent = item.title;
+      document.getElementById('modal-subtitle').textContent = item.subtitle;
+      document.getElementById('modal-opinion-label').textContent =
+        item.section === 'game' ? 'سبب الاختيار والتجربة' : 'الرأي الكامل';
+      document.getElementById('modal-memorable').textContent = item.memorable;
+      document.getElementById('modal-next-preview').textContent = `Next: ${nextItem.title}`;
+
+      const artworkEl = document.getElementById('modal-artwork');
+      artworkEl.dataset.fallbackApplied = 'false';
+      artworkEl.onerror = () => handleImageError(artworkEl, item.title, item.meta);
+      artworkEl.src = item.image;
+      artworkEl.alt = item.title;
+
+      const fullTextEl = document.getElementById('modal-full-text');
+      fullTextEl.innerHTML = item.fullOpinion.map((p) => `<p>${p}</p>`).join('');
+
+      const copyBtn = document.getElementById('copy-opinion-btn');
+      if (copyBtn) copyBtn.textContent = 'نسخ الرأي';
+    }
+
+    function openDetailModal(index) {
+      populateModalContent(index);
+
+      const modal = document.getElementById('detail-modal');
+      const backdrop = modal.querySelector('.modal-backdrop');
+      const dialog = modal.querySelector('.modal-dialog-box');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        dialog.classList.remove('opacity-0', 'translate-y-8');
+      });
+    }
+
+    function openDetailModalById(itemId) {
+      const idx = ALL_ARCHIVE_ITEMS.findIndex((x) => x.id === itemId);
+      if (idx !== -1) {
+        openDetailModal(idx);
+      }
+    }
+
+    function navigateModal(step) {
+      populateModalContent(currentModalIndex + step);
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detail-modal');
+      if (modal.classList.contains('hidden')) return;
+
+      const backdrop = modal.querySelector('.modal-backdrop');
+      const dialog = modal.querySelector('.modal-dialog-box');
+
+      backdrop.classList.add('opacity-0');
+      dialog.classList.add('opacity-0', 'translate-y-8');
+
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }, 260);
+    }
+
+    let toastTimer = null;
+    function showCopyToast() {
+      const toast = document.getElementById('copy-toast');
+      if (!toast) return;
+
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2200);
+    }
+
+    function copyCurrentOpinion() {
+      const item = ALL_ARCHIVE_ITEMS[currentModalIndex];
+      if (!item) return;
+
+      const textToCopy = `${item.title} (${item.meta})\n${item.tag}\n\n${item.fullOpinion.join('\n')}`;
+      const textarea = document.createElement('textarea');
+      textarea.value = textToCopy;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand('copy');
+        const btn = document.getElementById('copy-opinion-btn');
+        if (btn) {
+          btn.textContent = 'تم النسخ ✓';
+          setTimeout(() => {
+            btn.textContent = 'نسخ الرأي';
+          }, 1800);
+        }
+        showCopyToast();
+      } catch (err) {
+        // Silent fallback
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('detail-modal');
+      if (modal.classList.contains('hidden')) return;
+
+      if (e.key === 'Escape') {
+        closeDetailModal();
+      } else if (e.key === 'ArrowLeft') {
+        navigateModal(1);
+      } else if (e.key === 'ArrowRight') {
+        navigateModal(-1);
+      }
+    });
+
+    // ==========================================================================
+    // 9. LIVE RIYADH DIGITAL CLOCK & INITIALIZATION
+    // ==========================================================================
+    function updateRiyadhClocks() {
+      try {
+        const now = new Date();
+        const shortTime = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Riyadh',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(now);
+
+        const fullTime = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Riyadh',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).format(now);
+
+        const navClock = document.getElementById('riyadh-time');
+        const cardClock = document.getElementById('card-riyadh-clock');
+        if (navClock) navClock.textContent = shortTime;
+        if (cardClock) cardClock.textContent = fullTime;
+      } catch (err) {
+        // Silent fallback
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateRiyadhClocks();
+      setInterval(updateRiyadhClocks, 1000);
+      renderCinemaCards();
+      renderGameCards();
+      renderScoreCards();
+      attachPointerSpotlight();
+      updateScrollEffects();
+    });
+  </script>
+</body>
+</html>
